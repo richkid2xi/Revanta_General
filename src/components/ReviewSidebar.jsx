@@ -151,13 +151,7 @@ export function ReviewSidebar({ review, onClose, onUpdate }) {
 
 
 
-          {/* Additional Comments */}
-          <div>
-            <div className={styles.sectionTitle}>Additional Comments</div>
-            <div className={styles.genericBox}>
-              <p>{review.text}</p>
-            </div>
-          </div>
+
 
           {/* Contact Details */}
           <div>

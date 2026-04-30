@@ -50,10 +50,18 @@ export const generateMockReviews = () => {
       text: itComments[i % itComments.length],
       author: isAnon ? null : authors[i % authors.length],
       questions: [
-        { id: 'q1', text: 'Satisfaction overall', value: rating },
-        { id: 'q4', text: 'Delivered on time', value: 'Yes' }
+        { id: 'q1', text: 'Overall satisfaction', value: rating },
+        { id: 'q2', text: 'Product/Service satisfaction', value: Math.min(5, rating + (Math.random() > 0.5 ? 1 : 0)) },
+        { id: 'q3', text: 'Value for money', value: rating },
+        { id: 'q4', text: 'On-time delivery', value: rating >= 4 ? 'Yes' : 'Partially' },
+        { id: 'q5', text: 'Staff professionalism', value: Math.max(1, rating - (Math.random() > 0.5 ? 1 : 0)) },
+        { id: 'q6', text: 'Felt respected', value: rating >= 3 ? 'Yes' : 'No' },
+        { id: 'q7', text: 'Dissatisfaction details', value: rating < 3 ? 'The response time was slow.' : '' },
+        { id: 'q8', text: 'Use again', value: rating >= 4 ? 'Yes' : 'Maybe' },
+        { id: 'q9', text: 'Recommend to others', value: rating >= 4 ? 'Yes' : 'Maybe' },
+        { id: 'q10', text: 'Improvement suggestions', value: rating < 5 ? 'Keep up the good work but maybe lower prices slightly.' : '' }
       ],
-      servicesSelected: ['Cloud Solutions', 'IT Consulting'],
+      servicesSelected: ['Consultation', 'Product Purchase'],
       purpose: "Business",
       notes: ""
     });
@@ -66,11 +74,12 @@ export const getAllReviewsRaw = () => {
   if (stored) {
     const parsed = JSON.parse(stored);
     
-    // Detect legacy mock data (IDs starting with STY-) or excess old data
+    // Detect legacy mock data (IDs starting with STY-), excess old data, or incomplete entries
     const isLegacy = parsed.length > 0 && parsed.some(r => r.id && r.id.startsWith('STY-'));
     const isExcessive = parsed.length > 30 && isLegacy;
+    const isIncomplete = parsed.length > 0 && parsed.some(r => r.id && r.id.startsWith('ELT-') && (!r.questions || r.questions.length < 10));
 
-    if (parsed.length === 0 || isLegacy || isExcessive) {
+    if (parsed.length === 0 || isLegacy || isExcessive || isIncomplete) {
       const initial = generateMockReviews();
       localStorage.setItem('revanta_reviews', JSON.stringify(initial));
       return initial;
@@ -110,10 +119,11 @@ export const addReview = (reviewData) => {
     ...reviewData,
     hotelId,
     branchId,
-    id: reviewData.id || `STY-2026-${nextNum.toString().padStart(3, '0')}`,
+    id: reviewData.id || `ELT-2026-${nextNum.toString().padStart(3, '0')}`,
   };
   all.unshift(review); // newest first
   localStorage.setItem('revanta_reviews', JSON.stringify(all));
+  window.dispatchEvent(new Event('revanta_reviews_updated'));
   return review;
 };
 export const getHotelSettings = () => {

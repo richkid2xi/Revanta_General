@@ -1,67 +1,51 @@
-# Regional Feedback & Monitoring System 🏛️
+# EliTech CreaTives Feedback System
 
-A sophisticated, multi-platform feedback ecosystem designed for the Volta Regional Minister's office to streamline citizen engagement and service monitoring.
+A comprehensive business feedback and review management system designed for modern service providers. This platform enables businesses to collect, manage, and analyze customer feedback in real-time through a streamlined, mobile-responsive interface.
 
----
+## System Overview
 
-> [!CAUTION]
-> ### 🛑 PROPRIETARY & PRIVATE
-> Although this repository is hosted on a public platform for development tracking, the project is **strictly private**. 
-> 
-> **Reproduction, distribution, or copying of any part of this codebase, design system, or logic is strictly prohibited without explicit written permission from the owner.**
+The system consists of three primary modules:
 
----
+1. Customer Review Interface: A step-by-step survey form designed for high completion rates. It captures detailed ratings across 10 key performance areas, service selections, and contact information for follow-up.
+2. Admin Dashboard: A professional command center providing an overview of business performance, including average satisfaction scores, delivery reliability, and staff professionalism metrics.
+3. Review Management: A dedicated space for tracking, reading, and resolving customer feedback, featuring a detailed sidebar view of individual submissions.
 
-## 🌟 Key Features
+## Key Features
 
-- **📊 Comprehensive Admin Dashboard**: Real-time visualization of citizen feedback and service ratings.
-- **📝 Multi-Step Feedback Form**: Interactive, user-friendly interface for citizens to submit reviews and suggestions.
-- **📱 QR Code Ecosystem**: Automated generation and tracking of service-specific QR codes for easy access.
-- **✅ Resolution Tracking**: Dedicated workflow for managing and resolving citizen concerns.
-- **🎨 Premium UI/UX**: Custom-built design system with fluid animations and responsive layouts.
+- Dynamic Branding: Fully customized for EliTech CreaTives with a premium emerald green theme.
+- Multi-Branch Support: Capability to track feedback across different physical or digital locations.
+- QR Code Integration: Ready for physical deployment with token-based routing for specific branches.
+- Real-time Capture: Implemented Formspree integration to ensure all feedback is captured via email even without a traditional database.
+- Smart Persistence: Uses browser local storage for immediate data access and session management.
+- Security and Privacy: Features a password strength meter for account security and modal-based legal documentation.
 
-## 🛠️ Technology Stack
+## Technical Stack
 
-- **Framework**: [React 19](https://react.dev/)
-- **Build Tool**: [Vite 8](https://vitejs.dev/)
-- **Routing**: [React Router 7](https://reactrouter.com/)
-- **Styling**: Vanilla CSS (Modular & Design Tokens)
-- **State Management**: React Context & Custom Hooks
-- **Icons**: Custom SVG Icon System
+- Frontend: React.js with Vite for high-performance builds.
+- State Management: Custom React hooks and centralized store logic utilizing localStorage.
+- Styling: Vanilla CSS with CSS Modules for scoped, maintainable styles.
+- Routing: React Router for seamless single-page application navigation.
+- Icons: Google Material Icons (Round and Outlined variants).
 
-## 🚀 Getting Started
+## Getting Started
 
-### Prerequisites
-
-- Node.js (Latest LTS recommended)
-- npm
-
-### Installation
-
-1. Clone the repository (Access restricted to authorized personnel)
-2. Install dependencies:
-   ```bash
+1. Install dependencies:
    npm install
-   ```
-3. Start the development server:
-   ```bash
+
+2. Start the development server:
    npm run dev
-   ```
 
-## 📂 Project Structure
+3. Deployment:
+   The system is optimized for Vercel and similar static hosting providers. Ensure you replace the Formspree ID in ReviewPage.jsx with your own to receive emails.
 
-```text
-src/
-├── components/     # Reusable UI components
-├── context/        # Global state and theme providers
-├── layouts/        # Page structural templates (Admin/Public)
-├── pages/          # Feature-specific page components
-│   ├── admin/      # Internal dashboard modules
-│   └── public/     # Guest-facing feedback interfaces
-├── store/          # Data persistence and logic
-└── styles/         # Global design system and variables
-```
+## Data Structure
+
+Reviews are stored with a unique ELT-2026- prefix and contain:
+- Overall star rating (1-5).
+- Categorized scores for product quality, value, and staff.
+- Binary and tertiary choice data for delivery and respect metrics.
+- Open-ended text feedback for complaints and suggestions.
+- Author metadata (unless submitted anonymously).
 
 ---
-
-*Copyright © 2026. All rights reserved.*
+Developed by the EliTech CreaTives Engineering Team.

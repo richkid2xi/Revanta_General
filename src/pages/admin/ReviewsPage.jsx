@@ -20,6 +20,12 @@ function ReviewsPage() {
     }
   }, [location.state, reviewsData]);
 
+  useEffect(() => {
+    const handleReviewsUpdate = () => setReviewsData(getReviews());
+    window.addEventListener('revanta_reviews_updated', handleReviewsUpdate);
+    return () => window.removeEventListener('revanta_reviews_updated', handleReviewsUpdate);
+  }, []);
+
   const handleUpdateReview = (id, updates) => {
     const updated = storeUpdateReview(id, updates);
     setReviewsData(updated);

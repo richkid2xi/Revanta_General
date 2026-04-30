@@ -6,11 +6,11 @@ import styles from './ReviewPage.module.css';
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const ALL_SERVICES = [
-  { id: 'roomStay',    label: 'Cloud Migration',           icon: 'cloud_upload' },
-  { id: 'conference',  label: 'IT Consulting',             icon: 'psychology' },
-  { id: 'poolOrGym',   label: 'Managed IT Services',       icon: 'settings_suggest' },
-  { id: 'spa',         label: 'Cybersecurity Audit',       icon: 'security' },
-  { id: 'events',      label: 'Software Development',      icon: 'code' },
+  { id: 'roomStay',    label: 'Product Purchase',          icon: 'shopping_bag' },
+  { id: 'conference',  label: 'Consultation',              icon: 'psychology' },
+  { id: 'poolOrGym',   label: 'Subscription / Membership', icon: 'card_membership' },
+  { id: 'spa',         label: 'Customer Support',          icon: 'support_agent' },
+  { id: 'events',      label: 'On-site Service',           icon: 'engineering' },
   { id: 'other',       label: 'Other',                     icon: 'more_horiz' },
 ];
 
@@ -39,7 +39,7 @@ function generateRefNumber() {
   const digits = '0123456789';
   const rand = (len) =>
     Array.from({ length: len }, () => digits[Math.floor(Math.random() * digits.length)]).join('');
-  return `STY-2026-${rand(5)}`;
+  return `ELT-2026-${rand(5)}`;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -127,6 +127,8 @@ function ReviewPage() {
       : selectedServices;
 
     const reviewData = {
+      hotelId:         settings.hotelId,
+      branchId:        settings.branches[0]?.id || 'b1', // Default to first branch if not specified
       id:              refNumber,
       rawDate:         now.getTime(),
       date:            `${now.toLocaleString('default', { weekday: 'long' })}, ${pad(now.getDate())} ${now.toLocaleString('default', { month: 'long' })} ${now.getFullYear()} at ${pad(now.getHours())}:${pad(now.getMinutes())}`,
@@ -135,7 +137,7 @@ function ReviewPage() {
       status:          'unread',
       isAnonymous,
       servicesSelected: processedServices,
-      text:            (mainRatings['q7'] || mainRatings['q10']) ? 'Has detailed feedback.' : 'No additional comments.',
+      text:            mainRatings['q7'] || mainRatings['q10'] || 'No additional comments.',
       author:          isAnonymous ? null : { ...contact },
       questions:       QUESTIONS.map((q) => ({ id: q.id, label: `Q${q.id.replace('q','')}`, text: q.text, value: mainRatings[q.id] })),
       notes:           '',

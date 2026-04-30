@@ -49,8 +49,15 @@ function DashboardPage() {
 
   useEffect(() => {
     const handleSettingsUpdate = () => setHotelName(getHotelSettings().name);
+    const handleReviewsUpdate = () => setAllReviews(getReviews());
+
     window.addEventListener('revanta_settings_updated', handleSettingsUpdate);
-    return () => window.removeEventListener('revanta_settings_updated', handleSettingsUpdate);
+    window.addEventListener('revanta_reviews_updated', handleReviewsUpdate);
+    
+    return () => {
+      window.removeEventListener('revanta_settings_updated', handleSettingsUpdate);
+      window.removeEventListener('revanta_reviews_updated', handleReviewsUpdate);
+    };
   }, []);
 
   const stats = useMemo(() => {
