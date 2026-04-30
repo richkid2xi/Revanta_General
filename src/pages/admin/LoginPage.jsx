@@ -66,8 +66,8 @@ function LoginPage() {
           <div className={styles.wordmark}>
             <h1 className={styles.brand}>Revanta</h1>
           </div>
-          <p className={styles.office}>The Grand Revanta</p>
-          <p className={styles.system}>Guest Feedback Platform</p>
+          <p className={styles.office}>EliTech CreaTives</p>
+          <p className={styles.system}>Client Feedback Platform</p>
         </div>
 
         {/* Form */}
@@ -160,7 +160,7 @@ function LoginPage() {
         </form>
 
         <div className={styles.signupPrompt}>
-          New to Revanta? <button className={styles.signupLink} onClick={() => navigate('/signup')}>Create your hotel account</button>
+          New to Revanta? <button className={styles.signupLink} onClick={() => navigate('/signup')}>Create your business account</button>
         </div>
 
         {/* Demo account box */}

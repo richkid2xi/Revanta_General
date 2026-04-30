@@ -94,25 +94,39 @@ export function ReviewSidebar({ review, onClose, onUpdate }) {
 
           {/* Review Responses */}
           <div>
-            <div className={styles.sectionTitle}>Main Experience Ratings</div>
+            <div className={styles.sectionTitle}>Feedback Details</div>
             {review.questions?.map((q, idx) => (
               <div key={idx} className={styles.qItem}>
                 <div className={styles.qContent}>
                   <div className={styles.qHeader}>{q.label}</div>
                   <div className={styles.qText}>{q.text}</div>
-                  <div className={styles.qProgressRow}>
-                    <div className={styles.stars} style={{ gap: 0 }}>
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <span key={i} className={`material-icons-round ${styles.star} ${i >= q.score ? styles.starEmpty : ''}`} style={{ fontSize: 16 }}>
-                          {i < q.score ? 'star' : 'star_border'}
-                        </span>
-                      ))}
+                  
+                  {/* Rating display */}
+                  {typeof q.value === 'number' && (
+                    <div className={styles.qProgressRow}>
+                      <div className={styles.stars} style={{ gap: 0 }}>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <span key={i} className={`material-icons-round ${styles.star} ${i >= q.value ? styles.starEmpty : ''}`} style={{ fontSize: 16 }}>
+                            {i < q.value ? 'star' : 'star_border'}
+                          </span>
+                        ))}
+                      </div>
+                      <div className={styles.progressBar}>
+                        <div className={styles.progressFill} style={{ width: `${(q.value / 5) * 100}%` }} />
+                      </div>
+                      <span className={styles.qScoreText}>{q.value}/5</span>
                     </div>
-                    <div className={styles.progressBar}>
-                      <div className={styles.progressFill} style={{ width: `${(q.score / 5) * 100}%` }} />
+                  )}
+
+                  {/* Choice or Text display */}
+                  {typeof q.value === 'string' && q.value && (
+                    <div className={styles.genericBox} style={{ marginTop: '8px', padding: '12px' }}>
+                      <p style={{ margin: 0 }}>{q.value}</p>
                     </div>
-                    <span className={styles.qScoreText}>{q.score}/5</span>
-                  </div>
+                  )}
+                  {typeof q.value === 'string' && !q.value && (
+                    <p className={styles.emptyText} style={{ marginTop: '4px' }}>No response</p>
+                  )}
                 </div>
               </div>
             ))}
@@ -173,7 +187,7 @@ export function ReviewSidebar({ review, onClose, onUpdate }) {
 
           {/* Internal Notes */}
           <div>
-            <div className={styles.sectionTitle}>Internal Notes (Hotel Only)</div>
+            <div className={styles.sectionTitle}>Internal Notes (Business Only)</div>
             <div className={styles.notesContainer}>
               <textarea 
                 className={styles.notesInput} 

@@ -67,7 +67,7 @@ function AdminLayout() {
         <div className={styles.brand}>
           <div className={styles.brandIcon}>
             <span className="material-icons-round" style={{ fontSize: 20, color: '#0D9488' }}>
-              hotel
+              business
             </span>
           </div>
           {!collapsed && (

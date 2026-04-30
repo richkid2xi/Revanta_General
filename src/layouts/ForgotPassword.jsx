@@ -35,7 +35,7 @@ export default function ForgotPassword() {
                   id="email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@hotel.com" 
+                  placeholder="you@business.com" 
                   required 
                 />
               </div>

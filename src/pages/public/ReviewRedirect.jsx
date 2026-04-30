@@ -32,7 +32,7 @@ function ReviewRedirect() {
         <div className={styles.stepContainer} style={{ textAlign: 'center', paddingTop: '100px', maxWidth: '400px' }}>
           <span className="material-icons-round" style={{ fontSize: 48, color: '#EF4444', marginBottom: 16 }}>error_outline</span>
           <h1 className={styles.stepHeading} style={{ color: '#EF4444', fontSize: '1.25rem' }}>Invalid Review Link</h1>
-          <p className={styles.stepSubtitle} style={{ fontSize: '0.9rem', color: '#8B949E' }}>The QR code or link you used is invalid or has expired. Please contact the hotel staff for assistance.</p>
+          <p className={styles.stepSubtitle} style={{ fontSize: '0.9rem', color: '#8B949E' }}>The QR code or link you used is invalid or has expired. Please contact the staff for assistance.</p>
         </div>
       </div>
     );

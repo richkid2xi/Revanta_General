@@ -59,17 +59,92 @@ function DashboardPage() {
     const read = allReviews.filter(r => r.status === 'read').length;
     const resolved = allReviews.filter(r => r.status === 'resolved').length;
     return [
-      { id: 'total',    label: 'Total Reviews',  value: total,    icon: 'hotel_class',        color: 'neutral' },
+      { id: 'total',    label: 'Total Reviews',  value: total,    icon: 'business_center',        color: 'neutral' },
       { id: 'unread',   label: 'Unread',         value: unread,   icon: 'mark_email_unread',  color: 'amber',   sub: 'Needs response' },
       { id: 'read',     label: 'Read',           value: read,     icon: 'drafts',             color: 'neutral', sub: 'Reviewed' },
       { id: 'resolved', label: 'Resolved',       value: resolved, icon: 'check_circle',       color: 'green',   sub: 'Closed cases' },
     ];
   }, [allReviews]);
 
-  const avgScore = useMemo(() => {
+  const insights = useMemo(() => {
     const active = allReviews.filter(r => r.status !== 'resolved');
-    if (!active.length) return 0;
-    return (active.reduce((sum, r) => sum + r.rating, 0) / active.length).toFixed(1);
+    if (!active.length) return {
+      overall: 0,
+      delivery: 0,
+      staff: 0,
+      respect: 0,
+      loyalty: 0,
+      referral: 0,
+      complaints: [],
+      suggestions: []
+    };
+
+    let overallSum = 0, overallCount = 0;
+    let deliveryYes = 0, deliveryTotal = 0;
+    let staffSum = 0, staffCount = 0;
+    let respectYes = 0, respectTotal = 0;
+    let loyaltyYes = 0, loyaltyTotal = 0;
+    let referralYes = 0, referralTotal = 0;
+
+    const complaints = [];
+    const suggestions = [];
+
+    active.forEach(r => {
+      const q = {};
+      (r.questions || []).forEach(ans => {
+         q[ans.id] = ans.value !== undefined ? ans.value : ans.score;
+      });
+
+      let rOverallSum = 0, rOverallCnt = 0;
+      ['q1','q2','q3','q5'].forEach(id => {
+         if (typeof q[id] === 'number') {
+           rOverallSum += q[id];
+           rOverallCnt++;
+         }
+      });
+      if (rOverallCnt > 0) {
+         overallSum += (rOverallSum / rOverallCnt);
+         overallCount++;
+      }
+
+      if (q['q4']) {
+         if (q['q4'] === 'Yes') deliveryYes++;
+         deliveryTotal++;
+      }
+      if (typeof q['q5'] === 'number') {
+         staffSum += q['q5'];
+         staffCount++;
+      }
+      if (q['q6']) {
+         if (q['q6'] === 'Yes') respectYes++;
+         respectTotal++;
+      }
+      if (q['q8']) {
+         if (q['q8'] === 'Yes' || q['q8'] === 'Maybe') loyaltyYes++;
+         loyaltyTotal++;
+      }
+      if (q['q9']) {
+         if (q['q9'] === 'Yes' || q['q9'] === 'Maybe') referralYes++;
+         referralTotal++;
+      }
+      if (q['q7'] && typeof q['q7'] === 'string' && q['q7'].trim()) {
+         complaints.push({ id: r.id, text: q['q7'] });
+      }
+      if (q['q10'] && typeof q['q10'] === 'string' && q['q10'].trim()) {
+         suggestions.push({ id: r.id, text: q['q10'] });
+      }
+    });
+
+    return {
+      overall: overallCount ? (overallSum / overallCount).toFixed(1) : 0,
+      delivery: deliveryTotal ? Math.round((deliveryYes / deliveryTotal) * 100) : 0,
+      staff: staffCount ? (staffSum / staffCount).toFixed(1) : 0,
+      respect: respectTotal ? Math.round((respectYes / respectTotal) * 100) : 0,
+      loyalty: loyaltyTotal ? Math.round((loyaltyYes / loyaltyTotal) * 100) : 0,
+      referral: referralTotal ? Math.round((referralYes / referralTotal) * 100) : 0,
+      complaints: complaints.slice(0, 5),
+      suggestions: suggestions.slice(0, 5)
+    };
   }, [allReviews]);
 
   const recentSubmissions = useMemo(() =>
@@ -93,7 +168,7 @@ function DashboardPage() {
         <div>
           <h1 className={styles.pageTitle}>Overview</h1>
           <p className={styles.pageSubtitle}>
-            <span style={{ textTransform: 'uppercase' }}>{hotelName}</span>&nbsp;·&nbsp;Guest Review Dashboard
+            <span style={{ textTransform: 'uppercase' }}>{hotelName}</span>&nbsp;·&nbsp;Client Review Dashboard
           </p>
         </div>
         <div className={styles.dateBadge}>
@@ -119,16 +194,16 @@ function DashboardPage() {
       </div>
 
       {/* ── Avg satisfaction ────────────────────────────── */}
-      {avgScore > 0 && (
-        <div className={`${styles.satisfactionCard} ${getSatisfactionClass(Number(avgScore), styles)}`}>
+      {insights.overall > 0 && (
+        <div className={`${styles.satisfactionCard} ${getSatisfactionClass(Number(insights.overall), styles)}`}>
           <div className={styles.satisfactionLeft}>
             <span className={styles.satisfactionLabel}>
-              Avg. Satisfaction — {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+              Overall Satisfaction Score
             </span>
             <div className={styles.satisfactionScore}>
-              <span className={styles.scoreNumber}>{avgScore}</span>
+              <span className={styles.scoreNumber}>{insights.overall}</span>
               <div className={styles.scoreDetails}>
-                <StarRating rating={Number(avgScore)} size={22} />
+                <StarRating rating={Number(insights.overall)} size={22} />
                 <span className={styles.scoreMeta}>
                   out of 5.0&nbsp;·&nbsp;{allReviews.filter(r => r.status !== 'resolved').length} reviews
                 </span>
@@ -141,10 +216,49 @@ function DashboardPage() {
         </div>
       )}
 
+      {/* ── Insights Grid ─────────────────────────────────── */}
+      <div className={styles.statsGrid} style={{ marginTop: '24px' }}>
+        <div className={`${styles.statCard} ${styles.statCard_neutral}`}>
+          <div className={styles.statTop}>
+            <span className={styles.statLabel}>Staff Rating</span>
+            <span className={`material-icons-outlined ${styles.statIcon} ${styles.statIcon_neutral}`}>people</span>
+          </div>
+          <div className={styles.statValue}>{insights.staff}<span style={{fontSize: '1rem'}}>/5</span></div>
+        </div>
+        <div className={`${styles.statCard} ${styles.statCard_amber}`}>
+          <div className={styles.statTop}>
+            <span className={styles.statLabel}>Delivery Reliability</span>
+            <span className={`material-icons-outlined ${styles.statIcon} ${styles.statIcon_amber}`}>local_shipping</span>
+          </div>
+          <div className={styles.statValue}>{insights.delivery}%</div>
+        </div>
+        <div className={`${styles.statCard} ${styles.statCard_green}`}>
+          <div className={styles.statTop}>
+            <span className={styles.statLabel}>Customer Respect</span>
+            <span className={`material-icons-outlined ${styles.statIcon} ${styles.statIcon_green}`}>handshake</span>
+          </div>
+          <div className={styles.statValue}>{insights.respect}%</div>
+        </div>
+        <div className={`${styles.statCard} ${styles.statCard_neutral}`}>
+          <div className={styles.statTop}>
+            <span className={styles.statLabel}>Loyalty Rate</span>
+            <span className={`material-icons-outlined ${styles.statIcon} ${styles.statIcon_neutral}`}>favorite</span>
+          </div>
+          <div className={styles.statValue}>{insights.loyalty}%</div>
+        </div>
+        <div className={`${styles.statCard} ${styles.statCard_green}`}>
+          <div className={styles.statTop}>
+            <span className={styles.statLabel}>Referral Rate (NPS)</span>
+            <span className={`material-icons-outlined ${styles.statIcon} ${styles.statIcon_green}`}>campaign</span>
+          </div>
+          <div className={styles.statValue}>{insights.referral}%</div>
+        </div>
+      </div>
+
       {/* ── Recent submissions ───────────────────────────── */}
-      <div className={styles.recentSection}>
+      <div className={styles.recentSection} style={{ marginTop: '32px' }}>
         <div className={styles.recentHeader}>
-          <h2 className={styles.sectionTitle}>Recent Guest Reviews</h2>
+          <h2 className={styles.sectionTitle}>Recent Client Reviews</h2>
           <Link to="/admin/reviews" className={styles.viewAll}>
             View all <span className="material-icons-round" style={{ fontSize: 16 }}>arrow_forward</span>
           </Link>
@@ -152,7 +266,11 @@ function DashboardPage() {
 
         <div className={styles.submissionList}>
           {recentSubmissions.length === 0 ? (
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>No submissions yet.</p>
+            <div style={{ padding: '40px 20px', textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px dashed rgba(255,255,255,0.1)' }}>
+              <span className="material-icons-round" style={{ fontSize: '48px', color: 'var(--color-text-muted)', marginBottom: '16px' }}>history</span>
+              <p style={{ color: 'var(--color-text-primary)', fontSize: '1rem', fontWeight: 600, margin: '0 0 8px' }}>No Reviews Yet</p>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: 0 }}>Once clients start using your QR code, their feedback will appear here in real-time.</p>
+            </div>
           ) : (
             recentSubmissions.map((sub) => (
               <SubmissionCard

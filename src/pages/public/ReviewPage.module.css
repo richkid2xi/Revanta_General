@@ -150,7 +150,13 @@
 
 .ratingOptionActive {
   transform: scale(1.02);
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(13, 148, 136, 0.1) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.ratingOptionActive .ratingLabel {
+  color: var(--color-primary);
+  font-weight: 700;
 }
 
 /* Color Coding for Active Ratings */
@@ -570,8 +576,8 @@
 }
 
 .toggleCardActive {
-  background-color: rgba(13, 148, 136, 0.05) !important;
-  border-color: rgba(13, 148, 136, 0.3) !important;
+  background-color: rgba(13, 148, 136, 0.15) !important;
+  border-color: var(--color-primary) !important;
 }
 
 .toggleSwitch {

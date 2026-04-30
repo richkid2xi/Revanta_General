@@ -146,7 +146,7 @@ function SettingsPage() {
               Print A5 Card
             </button>
           </div>
-          <p className={styles.qrFooterText}>Print and display at your service point so guests can scan and leave feedback.</p>
+          <p className={styles.qrFooterText}>Print and display at your service point so clients can scan and leave feedback.</p>
         </div>
       </div>
 
@@ -227,7 +227,7 @@ function SettingsPage() {
           </div>
           <div className={styles.infoRow}>
             <span className={styles.infoLabel}>Type</span>
-            <span className={styles.infoValueText}>Guest Feedback System</span>
+            <span className={styles.infoValueText}>Client Feedback System</span>
           </div>
           <div className={styles.infoRow}>
             <span className={styles.infoLabel}>Country</span>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import './SignUp.css';
@@ -38,6 +38,23 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('momo');
   const [businessName, setBusinessName] = useState('');
+  const [password, setPassword] = useState('');
+  const [showTOS, setShowTOS] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+
+  const strength = useMemo(() => {
+    let score = 0;
+    if (!password) return 0;
+    if (password.length > 6) score++;
+    if (password.length > 10) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+    return Math.min(4, score);
+  }, [password]);
+
+  const strengthLabel = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'][strength];
+  const strengthColor = ['#ef4444', '#f59e0b', '#fbbf24', '#10b981', '#059669'][strength];
 
   const handleNext = (e) => {
     e.preventDefault();
@@ -128,7 +145,7 @@ export default function SignUp() {
                   <input
                     type="text"
                     id="businessName"
-                    placeholder="e.g. Grand Accra Hotel"
+                    placeholder="e.g. EliTech CreaTives"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
                   />
@@ -139,7 +156,7 @@ export default function SignUp() {
                   <div className="select-wrapper">
                     <select id="businessType" defaultValue="">
                       <option value="" disabled hidden>Select type</option>
-                      <option value="hotel">Hotel / Lodge</option>
+                      <option value="company">Business / Company</option>
                       <option value="restaurant">Restaurant / Café</option>
                       <option value="government">Government Office</option>
                       <option value="retail">Retail / Shop</option>
@@ -332,6 +349,8 @@ export default function SignUp() {
                         type={showPassword ? 'text' : 'password'}
                         id="accountPassword"
                         placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                       />
                       <button
                         type="button"
@@ -343,11 +362,19 @@ export default function SignUp() {
                         </span>
                       </button>
                     </div>
-                    <div className="password-strength">
-                      <div className="strength-bar active"></div>
-                      <div className="strength-bar active"></div>
-                      <div className="strength-bar"></div>
-                      <div className="strength-bar"></div>
+                    <div className="password-strength-info">
+                      <div className="password-strength">
+                        {[1, 2, 3, 4].map((i) => (
+                          <div 
+                            key={i} 
+                            className="strength-bar" 
+                            style={{ 
+                              backgroundColor: i <= strength ? strengthColor : 'rgba(255,255,255,0.1)' 
+                            }}
+                          ></div>
+                        ))}
+                      </div>
+                      <span className="strength-text" style={{ color: strengthColor }}>{strengthLabel}</span>
                     </div>
                   </div>
                   <div className="form-group">
@@ -361,7 +388,7 @@ export default function SignUp() {
                     <input type="checkbox" />
                     <span className="checkmark"></span>
                     <span style={{ fontSize: '14px', color: 'var(--text-muted)', userSelect: 'none' }}>
-                      I agree to the <Link to="/terms" className="text-link">Terms of Service</Link> and <Link to="/privacy" className="text-link">Privacy Policy</Link>
+                      I agree to the <button type="button" onClick={() => setShowTOS(true)} className="text-link-btn">Terms of Service</button> and <button type="button" onClick={() => setShowPrivacy(true)} className="text-link-btn">Privacy Policy</button>
                     </span>
                   </label>
                 </div>
@@ -442,6 +469,46 @@ export default function SignUp() {
 
         </div>
       </div>
+
+      {/* Modals */}
+      {(showTOS || showPrivacy) && (
+        <div className="modal-overlay" onClick={() => { setShowTOS(false); setShowPrivacy(false); }}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>{showTOS ? 'Terms of Service' : 'Privacy Policy'}</h3>
+              <button className="modal-close" onClick={() => { setShowTOS(false); setShowPrivacy(false); }}>
+                <span className="material-icons-round">close</span>
+              </button>
+            </div>
+            <div className="modal-body">
+              {showTOS ? (
+                <>
+                  <p>Welcome to EliTech CreaTives. By using our services, you agree to the following terms...</p>
+                  <h4>1. Use of Service</h4>
+                  <p>You agree to use this platform for legitimate business feedback collection only.</p>
+                  <h4>2. Data Ownership</h4>
+                  <p>All feedback collected remains the property of the respective business entity.</p>
+                  <h4>3. Account Security</h4>
+                  <p>You are responsible for maintaining the confidentiality of your account password.</p>
+                </>
+              ) : (
+                <>
+                  <p>Your privacy is important to us at EliTech CreaTives. This policy explains how we handle your data...</p>
+                  <h4>1. Information Collection</h4>
+                  <p>We collect business information and contact details provided during registration.</p>
+                  <h4>2. Data Usage</h4>
+                  <p>Data is used strictly to provide the feedback platform services and analytics.</p>
+                  <h4>3. Third Parties</h4>
+                  <p>We do not sell or share your business data with unauthorized third parties.</p>
+                </>
+              )}
+            </div>
+            <div className="modal-footer">
+              <button className="btn-primary" onClick={() => { setShowTOS(false); setShowPrivacy(false); }}>Got it</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -20,11 +20,11 @@ function ThankYouPage() {
         
         <div className={styles.textGroup}>
           <p className={styles.subtitle}>
-            Thank you for staying with us. Your feedback has been received by the hotel management team.
+            Thank you for engaging with us. Your feedback has been received by the management team.
           </p>
           <p className={styles.description}>
             Your feedback helps us provide the best experience for<br />
-            all our guests.
+            all our clients.
           </p>
         </div>
 

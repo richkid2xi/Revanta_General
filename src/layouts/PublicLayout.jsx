@@ -3,7 +3,7 @@ import styles from './PublicLayout.module.css';
 
 /**
  * PublicLayout
- * Wrapper for all guest-facing pages (Landing, Review, ThankYou).
+ * Wrapper for all client-facing pages (Landing, Review, ThankYou).
  * Renders a minimal shell — no sidebar. Header/footer injected per page if needed.
  */
 function PublicLayout() {

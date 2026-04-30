@@ -259,7 +259,7 @@
   letter-spacing: 0.02em;
 }
 
-.pill[data-service="Room Stay"] { background: #0D9488; }
+.pill[data-service="Product Purchase"] { background: #0D9488; }
 .pill[data-service="Restaurant"] { background: #D97706; }
 .pill[data-service="Restaurant or Room Service"] { background: #D97706; }
 .pill[data-service="Conference"] { background: #2563EB; }
